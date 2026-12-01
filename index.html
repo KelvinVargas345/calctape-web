@@ -59,8 +59,15 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
 /* (v1.5) La cabecera queda FIJADA (sticky, top:0) además de opaca:
    nunca se desplaza fuera de la vista ni se desvanece, en ningún tema.
    Con el body sin scroll (v1.5) no debería moverse, pero sticky es el
-   cinturón de seguridad si algo llegara a desplazar el contenedor. */
-.topbar{flex:none; height:52px; background:var(--topbar-bg); display:flex; align-items:center; gap:2px; padding:0 6px; border-bottom:1px solid var(--divider); position:sticky; top:0; z-index:30; backdrop-filter:none; -webkit-backdrop-filter:none;}
+   cinturón de seguridad si algo llegara a desplazar el contenedor.
+   (v1.6) ÁREA SEGURA: al abrir la app desde la pantalla de inicio
+   (viewport-fit=cover + status-bar black-translucent), iOS dibuja la
+   barra de estado / Dynamic Island ENCIMA del contenido; la cabecera
+   de 52 px quedaba tapada por completo en el iPhone 14 Pro Max y la
+   primera línea de la cinta se veía difuminada debajo de la barra.
+   La cabecera crece con env(safe-area-inset-top) y su contenido baja
+   esa misma distancia, así que siempre queda visible. */
+.topbar{flex:none; height:calc(52px + env(safe-area-inset-top,0px)); background:var(--topbar-bg); display:flex; align-items:center; gap:2px; padding:env(safe-area-inset-top,0px) 6px 0; border-bottom:1px solid var(--divider); position:sticky; top:0; z-index:30; backdrop-filter:none; -webkit-backdrop-filter:none;}
 .icon-btn{width:40px; height:40px; display:flex; align-items:center; justify-content:center; border-radius:8px; color:var(--text); flex:none;}
 .icon-btn:hover{background:var(--input-bg);}
 .icon-btn svg{width:22px; height:22px;}
@@ -68,7 +75,7 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
 .title-btn{flex:1; min-width:0; text-align:left; font-size:17px; font-weight:600; color:var(--text); padding:8px 6px; border-radius:8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .title-btn:hover{background:var(--input-bg);}
 .free-badge{color:var(--accent); font-size:14px; font-weight:600; padding:0 4px; white-space:nowrap;}
-.menu{position:absolute; top:52px; right:4px; background:var(--modal-bg); border:1px solid var(--divider); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.45); min-width:210px; padding:4px; z-index:80;}
+.menu{position:absolute; top:calc(52px + env(safe-area-inset-top,0px)); right:4px; background:var(--modal-bg); border:1px solid var(--divider); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.45); min-width:210px; padding:4px; z-index:80;}
 .menu button{display:block; width:100%; text-align:left; padding:10px 12px; font-size:15px; border-radius:6px; color:var(--text);}
 .menu button:hover{background:var(--input-bg);}
 
@@ -200,7 +207,7 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
 .scrim{position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:55;}
 .drawer{position:fixed; top:0; left:0; bottom:0; width:min(320px,86vw); background:var(--drawer-bg); z-index:60; display:flex; flex-direction:column; transform:translateX(-102%); transition:transform .25s ease; box-shadow:4px 0 24px rgba(0,0,0,.4);}
 .drawer.open{transform:none;}
-.drawer-head{flex:none; display:flex; align-items:center; justify-content:space-between; padding:16px 16px 10px;}
+.drawer-head{flex:none; display:flex; align-items:center; justify-content:space-between; padding:calc(16px + env(safe-area-inset-top,0px)) 16px 10px;}
 .drawer-head h2{margin:0; font-size:20px; font-weight:600;}
 .drawer-body{flex:1; overflow-y:auto; padding:0 12px 16px;}
 .doc-card{background:var(--card-bg); border-radius:12px; padding:12px 14px; margin-bottom:10px; position:relative; cursor:pointer;}
@@ -416,10 +423,10 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
       <button class="icon-btn" data-close="modal-info" aria-label="Cerrar">&times;</button>
     </div>
     <div class="modal-body">
-      <p><b>CalcTape Web 1.1</b></p>
+      <p><b>CalcTape Web 1.6</b></p>
       <p>Calculadora con cinta de papel. Funciona sin conexi&oacute;n y guarda tus cintas e historial en este dispositivo.</p>
       <p style="color:var(--muted); font-size:12px;">Cinta en dos columnas, teclado num&eacute;rico completo, comentarios con el teclado del sistema, total en vivo, variables, memoria, IVA y exportaci&oacute;n a TXT y PDF.</p>
-      <p style="color:var(--muted); font-size:12px;">Versi&oacute;n 1.5: la p&aacute;gina ya no se desplaza — solo la cinta tiene scroll y la cabecera queda siempre fija y visible, as&iacute; la parte superior no vuelve a desvanecerse. El teclado num&eacute;rico empieza oculto y se muestra con el icono &#9000;.</p>
+      <p style="color:var(--muted); font-size:12px;">Versi&oacute;n 1.6: la cabecera respeta el &aacute;rea segura del iPhone (barra de estado / Dynamic Island) y ya se ve completa en el iPhone 14 Pro Max, tambi&eacute;n al abrir la app desde la pantalla de inicio. La p&aacute;gina no se desplaza — solo la cinta tiene scroll — y el teclado num&eacute;rico empieza oculto y se muestra con el icono &#9000;.</p>
       <button class="btn-primary" data-close="modal-info">Cerrar</button>
     </div>
   </div>
@@ -476,7 +483,8 @@ button:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
       <button class="icon-btn" data-close="modal-news" aria-label="Cerrar">&times;</button>
     </div>
     <div class="modal-body">
-      <p><b>CalcTape Web 1.5 &mdash; Novedades</b></p>
+      <p><b>CalcTape Web 1.6 &mdash; Novedades</b></p>
+      <p>&bull; <b>Cabecera visible en iPhone</b>: la barra superior (men&uacute;, t&iacute;tulo, temas, FREE, &#8942;) ahora baja por debajo de la barra de estado y la Dynamic Island, as&iacute; que ya no queda tapada al abrir la app desde la pantalla de inicio en el iPhone 14 Pro Max. El men&uacute; &#8942; y el caj&oacute;n de Documentos tambi&eacute;n respetan el &aacute;rea segura.</p>
       <p>&bull; <b>La parte superior ya no se desvanece</b>: la p&aacute;gina no se desplaza — solo la cinta tiene scroll — y la cabecera queda fija y siempre visible al enfocar un comentario.</p>
       <p>&bull; <b>Teclado num&eacute;rico opcional</b>: al entrar, la p&aacute;gina abre con el teclado del tel&eacute;fono y el teclado de la app oculto; el icono &#9000; de la barra de valor lo muestra o lo oculta (no se recuerda como visible entre entradas).</p>
       <p>&bull; <b>Texto siempre texto</b>: una l&iacute;nea de solo texto tras un total congelado ya no se dibuja como &laquo;+ 0.00&raquo; ni crea subtotales falsos.</p>
